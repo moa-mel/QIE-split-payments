@@ -1,6 +1,112 @@
-# Split Payment — frontend + backend starter
+# Split Payment — Automated Revenue Distribution for Businesses
 
-This starter connects the existing SplitPayment contract on QIE Testnet to a Next.js dashboard/checkout and a NestJS API.
+## Project Overview
+
+Split Payment is a blockchain-powered payment infrastructure that enables businesses to collect a single payment and automatically distribute the funds among multiple recipients based on predefined percentage or fixed allocations.
+
+Built on the QIE blockchain, Split Payment simplifies revenue sharing between merchants, suppliers, delivery partners, affiliates, service providers, and other business stakeholders.
+
+Instead of manually processing multiple transfers after receiving a payment, businesses can configure their distribution rules once and let smart contracts handle the settlement transparently.
+
+**Hackathon Track:** Commerce & Real World
+
+## The Problem
+
+Businesses frequently work with multiple stakeholders who are entitled to a share of each transaction.
+
+For example:
+- An online store needs to share revenue with suppliers.
+- A marketplace needs to distribute payments between sellers and the platform.
+- A delivery business needs to compensate delivery partners.
+- An agency needs to distribute payments among contractors and collaborators.
+- An affiliate business needs to share commissions with referral partners.
+
+Traditional payment workflows often require businesses to receive funds first and manually transfer each recipient's share. This creates additional administrative work, delays, reconciliation challenges, and potential disputes.
+
+## Our Solution
+
+Split Payment automates revenue distribution through QIE smart contracts.
+
+A business can:
+1. Register its business account using a QIE wallet.
+2. Add recipients and their wallet addresses.
+3. Create a reusable payment split configuration.
+4. Generate a payment link associated with that configuration.
+5. Share the payment link with customers.
+6. Receive payments that are automatically distributed according to the configured rules.
+
+Each payment is executed on-chain, providing transparent and verifiable transaction records.
+
+## Real-World Use Cases
+
+### 1. E-commerce
+Automatically distribute customer payments between online merchants, suppliers, and delivery partners.
+
+### 2. Marketplaces
+Split payments between platform operators and individual sellers.
+
+### 3. Affiliate Marketing
+Automatically distribute commissions to affiliates whenever a referred customer makes a payment.
+
+### 4. Service Businesses
+Distribute customer payments among agencies, consultants, contractors, and service providers.
+
+### 5. Partnerships
+Allow business partners to receive their agreed revenue shares without manually calculating and transferring funds.
+
+## How It Works
+
+1. **Connect Wallet:** A business connects its QIE-compatible wallet.
+2. **Configure Recipients:** The business adds the wallets that should receive payment shares.
+3. **Create Split:** The business defines percentage-based or fixed-amount allocations.
+4. **Generate Payment Link:** A reusable checkout link is created for customers.
+5. **Customer Pays:** The customer approves and submits the payment using a supported token.
+6. **Automatic Distribution:** The smart contract distributes the funds to the configured recipients.
+7. **Transaction Verification:** Payment transactions can be verified on the QIE blockchain.
+
+## Why QIE?
+
+QIE provides the blockchain infrastructure that powers the platform's payment execution and settlement.
+
+By using smart contracts on QIE, Split Payment makes revenue distribution programmable, transparent, and verifiable without requiring businesses to manually execute every transfer.
+
+## Key Features
+
+- Business registration and wallet connection.
+- Recipient wallet management.
+- Percentage-based payment splitting.
+- Fixed-amount payment splitting.
+- Reusable split configurations.
+- Shareable customer payment links.
+- Smart-contract-powered payment distribution.
+- On-chain transaction verification.
+- Payment and settlement tracking.
+
+## Technology Stack
+
+- **Frontend:** Next.js, TypeScript, Tailwind CSS
+- **Backend:** NestJS, TypeScript
+- **Database:** PostgreSQL, Prisma
+- **Blockchain:** QIE Network, Solidity
+- **Smart Contract Development:** Hardhat
+- **Blockchain Integration:** ethers.js
+- **Wallet:** MetaMask and compatible EVM wallets
+
+## Current Implementation Status
+
+Split Payment currently runs on QIE Testnet.
+
+The testnet implementation uses a mock USDC token (mUSDC) for demonstration and testing. It is not production QUSDC.
+
+The current prototype demonstrates business registration, split configuration, wallet-based payment execution, payment links, and automated on-chain distribution.
+
+Production deployment, official token integration, wallet authentication, and fiat/bank settlement integrations are future improvements.
+
+## Vision
+
+Our vision is to make blockchain-powered payment distribution practical for everyday businesses.
+
+Split Payment aims to reduce manual payment processing, simplify revenue sharing, and provide transparent settlement infrastructure for businesses operating in the digital economy.
 
 ## Existing testnet contracts
 
@@ -14,23 +120,8 @@ This starter connects the existing SplitPayment contract on QIE Testnet to a Nex
 
 ## Structure
 
-- `frontend/` — Next.js App Router, ethers v6 wallet connection, split-group creation and checkout.
-- `backend/` — NestJS API, Prisma schema, PostgreSQL persistence, and read-only contract/receipt verification.
-- `shared/` — minimal ABI used by both applications.
+- Next.js App Router, ethers v6 wallet connection, split-group creation and checkout.
 
-## 1. Configure and run the backend
-
-```bash
-cd backend
-cp .env.example .env
-# Set DATABASE_URL to your PostgreSQL database
-npm install
-npx prisma generate
-npx prisma migrate dev --name init
-npm run start:dev
-```
-
-API: `http://localhost:4000`
 
 ## 2. Configure and run the frontend
 
@@ -58,11 +149,6 @@ MetaMask must be connected to QIE Testnet (chain ID 1983).
 
 The private key never goes to the frontend server or NestJS API. The user confirms each transaction in MetaMask.
 
-### Backend — read-only access
-
-`backend/src/blockchain/blockchain.service.ts` uses an ethers `JsonRpcProvider` to read split groups and verify transaction receipts. It does not sign transactions or custody funds.
-
-The API stores business-facing metadata in PostgreSQL. On-chain state remains authoritative for group configuration and token transfers.
 
 ## 4. Important implementation notes
 
