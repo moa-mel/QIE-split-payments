@@ -1,4 +1,4 @@
-import abi from '../../../../shared/split-payment.abi.json';
+import abi from '../shared/split-payment.abi.json';
 export const splitAbi = abi;
 export const erc20Abi = [
   'function approve(address spender,uint256 amount) returns (bool)',

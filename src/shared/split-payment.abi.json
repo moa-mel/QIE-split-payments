@@ -1,0 +1,153 @@
+[
+  {
+    "type": "function",
+    "name": "createSplitGroup",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "token",
+        "type": "address"
+      },
+      {
+        "name": "primaryRecipient",
+        "type": "address"
+      },
+      {
+        "name": "splitType",
+        "type": "uint8"
+      },
+      {
+        "name": "wallets",
+        "type": "address[]"
+      },
+      {
+        "name": "values",
+        "type": "uint256[]"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "groupId",
+        "type": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "getSplitGroup",
+    "stateMutability": "view",
+    "inputs": [
+      {
+        "name": "groupId",
+        "type": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "group",
+        "type": "tuple",
+        "components": [
+          {
+            "name": "id",
+            "type": "uint256"
+          },
+          {
+            "name": "business",
+            "type": "address"
+          },
+          {
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "name": "primaryRecipient",
+            "type": "address"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "splitType",
+            "type": "uint8"
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "recipients",
+        "type": "tuple[]",
+        "components": [
+          {
+            "name": "wallet",
+            "type": "address"
+          },
+          {
+            "name": "value",
+            "type": "uint256"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "setSplitGroupStatus",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "groupId",
+        "type": "uint256"
+      },
+      {
+        "name": "active",
+        "type": "bool"
+      }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "pay",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "groupId",
+        "type": "uint256"
+      },
+      {
+        "name": "amount",
+        "type": "uint256"
+      },
+      {
+        "name": "paymentReference",
+        "type": "bytes32"
+      }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "supportedTokens",
+    "stateMutability": "view",
+    "inputs": [
+      {
+        "name": "token",
+        "type": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool"
+      }
+    ]
+  }
+]
