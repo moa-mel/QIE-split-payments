@@ -5,21 +5,75 @@ import { splitAbi, erc20Abi } from './abi';
 
 declare global { interface Window { ethereum?: any } }
 
+
 export async function connectWallet() {
-  if (!window.ethereum) throw new Error('MetaMask was not detected. Install or enable MetaMask.');
-  const provider = new BrowserProvider(window.ethereum);
-  await provider.send('eth_requestAccounts', []);
-  const network = await provider.getNetwork();
-  if (Number(network.chainId) !== CHAIN_ID) {
-    try { await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: ethers.toBeHex(CHAIN_ID) }] }); }
-    catch (e: any) {
-      if (e.code === 4902) await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [{ chainId: ethers.toBeHex(CHAIN_ID), chainName: 'QIE Testnet', nativeCurrency: { name: 'QIE', symbol: 'QIE', decimals: 18 }, rpcUrls: [RPC_URL], blockExplorerUrls: ['https://testnet.qie.digital'] }] });
-      else throw e;
-    }
+  if (typeof window === 'undefined' || !window.ethereum) {
+    throw new Error('MetaMask was not detected. Please install or enable MetaMask.');
   }
-  const signer = await provider.getSigner();
-  return { provider, signer, address: await signer.getAddress() };
+
+  const ethereum = window.ethereum;
+
+  try {
+    await ethereum.request({ method: 'eth_requestAccounts' });
+
+    const targetChainId = ethers.toBeHex(CHAIN_ID);
+    let currentChainId = await ethereum.request({ method: 'eth_chainId' });
+
+    if (Number.parseInt(currentChainId, 16) !== CHAIN_ID) {
+      try {
+        await ethereum.request({
+          method: 'wallet_switchEthereumChain',
+          params: [{ chainId: targetChainId }],
+        });
+      } catch (error: any) {
+        if (error.code !== 4902) throw error;
+
+        await ethereum.request({
+          method: 'wallet_addEthereumChain',
+          params: [{
+            chainId: targetChainId,
+            chainName: 'QIE Testnet',
+            nativeCurrency: {
+              name: 'QIE',
+              symbol: 'QIE',
+              decimals: 18,
+            },
+            rpcUrls: [RPC_URL],
+            blockExplorerUrls: ['https://testnet.qie.digital'],
+          }],
+        });
+      }
+    }
+
+    currentChainId = await ethereum.request({ method: 'eth_chainId' });
+
+    if (Number.parseInt(currentChainId, 16) !== CHAIN_ID) {
+      throw new Error('MetaMask is not connected to QIE Testnet (1983).');
+    }
+
+    // Create provider after switching networks.
+    const provider = new BrowserProvider(ethereum, 'any');
+    const network = await provider.getNetwork();
+
+    if (Number(network.chainId) !== CHAIN_ID) {
+      throw new Error('Wrong network detected. Reload the page and reconnect.');
+    }
+
+    const signer = await provider.getSigner();
+
+    return {
+      provider,
+      signer,
+      address: await signer.getAddress(),
+    };
+  } catch (error: any) {
+    if (error.code === 4001) {
+      throw new Error('You rejected the connection request in MetaMask.');
+    }
+    throw error;
+  }
 }
+
 
 export async function createOnChainSplit(input: { name: string; primary: string; type: number; wallets: string[]; values: bigint[] }) {
   const { signer } = await connectWallet();
